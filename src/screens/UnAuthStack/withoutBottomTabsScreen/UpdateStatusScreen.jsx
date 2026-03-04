@@ -1,0 +1,499 @@
+import {
+  View,
+  Text,
+  ScrollView,
+  Pressable,
+  Modal,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import Icons from 'react-native-vector-icons/Feather';
+import { useUserStore } from '../../../store/userStore';
+import Toast from 'react-native-toast-message';
+import Theme from '../../../lib/Theme.json';
+import { scale, verticalScale } from '../../../utils/responsive';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
+import { UpdateStatusStyles } from './style';
+import { updateJobStatusApi } from '../../../api/jobsApi';
+import { STEP_INDEX_TO_STATUS } from '../../../lib/jobStatus';
+import { reverseGeocode } from '../../../lib/mapboxConfig';
+
+const DEFAULT_STEPS = [
+  {
+    title: 'Confirmed',
+    time: null,
+    location: 'Barcelona Airport',
+    completed: false,
+  },
+  {
+    title: 'Arrived at Meeting Point',
+    time: null,
+    location: 'Terminal 1, Arrivals Hall',
+    completed: false,
+  },
+  {
+    title: 'Tour Started',
+    time: null,
+    location: 'Gothic Quarter, Barcelona',
+    completed: false,
+  },
+  {
+    title: 'Tour Finished',
+    time: null,
+    location: 'Park Güell, Barcelona',
+    completed: false,
+  },
+  {
+    title: 'Completed',
+    time: null,
+    location: 'Hotel Four Seasons, Barcelona',
+    completed: false,
+  },
+];
+
+const formatDateTime = () => {
+  const d = new Date();
+  return d.toLocaleString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+const UpdateStatusScreen = () => {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const jobId = route.params?.jobId;
+  const jobTitle = route.params?.jobTitle ?? 'Job';
+  const jobStatusSteps = useUserStore(s => s.jobStatusSteps);
+  const setJobStatusSteps = useUserStore(s => s.setJobStatusSteps);
+  const setRefreshHomeJobsTrigger = useUserStore(
+    s => s.setRefreshHomeJobsTrigger,
+  );
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedStepIndex, setSelectedStepIndex] = useState(null);
+  const [updating, setUpdating] = useState(false);
+  const [pickingLocationForIndex, setPickingLocationForIndex] = useState(null);
+  const [steps, setSteps] = useState(DEFAULT_STEPS);
+  const [stepLocations, setStepLocations] = useState({});
+  const currentStepIndex = steps.findIndex(step => !step.completed);
+
+  useEffect(() => {
+    if (jobId == null) return;
+    const saved = jobStatusSteps[String(jobId)];
+    if (saved?.steps?.length) {
+      setSteps(saved.steps);
+      if (saved.stepLocations && typeof saved.stepLocations === 'object') {
+        setStepLocations(saved.stepLocations);
+      }
+    }
+  }, [jobId, jobStatusSteps]);
+
+  const handlePickCurrentLocation = async index => {
+    setPickingLocationForIndex(index);
+    let Geolocation;
+    try {
+      Geolocation = require('@react-native-community/geolocation').default;
+    } catch (e) {
+      setPickingLocationForIndex(null);
+      Toast.show({
+        type: 'error',
+        text1: 'Location unavailable',
+        text2:
+          'Rebuild the app (Xcode: Product → Clean, then run) for location support.',
+      });
+      return;
+    }
+    try {
+      Geolocation.getCurrentPosition(
+        async position => {
+          const lat = position.coords.latitude;
+          const long = position.coords.longitude;
+          try {
+            const address = await reverseGeocode(lat, long);
+            setStepLocations(prev => ({
+              ...prev,
+              [index]: { lat, long, address },
+            }));
+            setSteps(prev => {
+              const next = [...prev];
+              next[index] = { ...next[index], location: address };
+              return next;
+            });
+            Toast.show({
+              type: 'success',
+              text1: 'Location',
+              text2: 'Current location captured',
+            });
+          } catch {
+            setStepLocations(prev => ({
+              ...prev,
+              [index]: {
+                lat,
+                long,
+                address: `${lat.toFixed(4)}, ${long.toFixed(4)}`,
+              },
+            }));
+            setSteps(prev => {
+              const next = [...prev];
+              next[index] = {
+                ...next[index],
+                location: `${lat.toFixed(4)}, ${long.toFixed(4)}`,
+              };
+              return next;
+            });
+          }
+          setPickingLocationForIndex(null);
+        },
+        err => {
+          setPickingLocationForIndex(null);
+          Toast.show({
+            type: 'error',
+            text1: 'Location error',
+            text2:
+              err?.message ?? 'Could not get location. Enable location access.',
+          });
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+      );
+    } catch (e) {
+      setPickingLocationForIndex(null);
+      Toast.show({
+        type: 'error',
+        text1: 'Location unavailable',
+        text2: e?.message?.includes('linked')
+          ? 'Rebuild the app in Xcode for location support.'
+          : e?.message ?? 'Could not get location.',
+      });
+    }
+  };
+
+  const handleTapToUpdate = index => {
+    setSelectedStepIndex(index);
+    setModalVisible(true);
+  };
+
+  const handleConfirmUpdate = async () => {
+    if (selectedStepIndex === null) {
+      setModalVisible(false);
+      return;
+    }
+    if (!jobId) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Job reference missing. Open from a job detail.',
+      });
+      setModalVisible(false);
+      return;
+    }
+
+    const step = steps[selectedStepIndex];
+    const apiStatus = STEP_INDEX_TO_STATUS[selectedStepIndex] ?? 'confirmed';
+    const picked = stepLocations[selectedStepIndex];
+    const locationPayload = picked
+      ? { address: picked.address, lat: picked.lat, long: picked.long }
+      : { address: step?.location ?? 'N/A', lat: 0, long: 0 };
+
+    setUpdating(true);
+    try {
+      const { data } = await updateJobStatusApi(jobId, {
+        status: apiStatus,
+        location: locationPayload,
+      });
+      if (data?.success !== false) {
+        setRefreshHomeJobsTrigger(Date.now());
+        const updatedSteps = [...steps];
+        updatedSteps[selectedStepIndex] = {
+          ...updatedSteps[selectedStepIndex],
+          completed: true,
+          time: formatDateTime(),
+          location: locationPayload.address,
+        };
+        setSteps(updatedSteps);
+        setJobStatusSteps(jobId, { steps: updatedSteps, stepLocations });
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: data?.message ?? 'Status updated',
+        });
+        if (updatedSteps.every(s => s.completed)) {
+          Toast.show({
+            type: 'success',
+            text1: 'Completed',
+            text2: 'All steps completed',
+          });
+          navigation.navigate('WithOutBottomTabs', {
+            screen: 'JobDetailScreen',
+            params: { jobId, refresh: true },
+          });
+        }
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: data?.message ?? 'Failed to update status',
+        });
+      }
+    } catch (err) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2:
+          err?.response?.data?.message ??
+          err?.message ??
+          'Failed to update status',
+      });
+    } finally {
+      setUpdating(false);
+      setModalVisible(false);
+      setSelectedStepIndex(null);
+    }
+  };
+
+  const closeModal = () => {
+    if (!updating) setModalVisible(false);
+  };
+
+  return (
+    <LinearGradient
+      colors={[Theme.Colors.primary, Theme.Colors.white, Theme.Colors.primary]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
+      style={UpdateStatusStyles.container}
+    >
+      <View style={UpdateStatusStyles.header}>
+        <Pressable
+          style={UpdateStatusStyles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Icons
+            name="arrow-left"
+            size={scale(24)}
+            color={Theme.Colors.secondary}
+          />
+        </Pressable>
+        <Text style={UpdateStatusStyles.headerText}>Back</Text>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={UpdateStatusStyles.updateStatusContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={UpdateStatusStyles.updateStatusTitle}>UPDATE STATUS</Text>
+        <Text style={UpdateStatusStyles.updateStatusSubtitle}>
+          {jobTitle || 'Job'}
+        </Text>
+        <View style={UpdateStatusStyles.timelineContainer}>
+          {steps.map((step, index) => (
+            <View key={index} style={UpdateStatusStyles.timelineWrapper}>
+              <View style={UpdateStatusStyles.timelineColumn}>
+                <View
+                  style={[
+                    UpdateStatusStyles.timelineDot,
+                    step.completed && UpdateStatusStyles.timelineDotCompleted,
+                  ]}
+                >
+                  {step.completed && (
+                    <Icons
+                      name="check"
+                      size={scale(16)}
+                      color={Theme.Colors.white}
+                    />
+                  )}
+                </View>
+                {index < steps.length - 1 && (
+                  <View
+                    style={[
+                      UpdateStatusStyles.timelineLine,
+                      index < currentStepIndex &&
+                        UpdateStatusStyles.timelineLineCompleted,
+                    ]}
+                  />
+                )}
+              </View>
+
+              <View style={UpdateStatusStyles.stepCardWrapper}>
+                {step.completed ? (
+                  <View
+                    style={[
+                      UpdateStatusStyles.stepCard,
+                      UpdateStatusStyles.stepCardCompleted,
+                    ]}
+                  >
+                    <View>
+                      <Text style={UpdateStatusStyles.stepCardTitle}>
+                        {step.title}
+                      </Text>
+                      {step.time && (
+                        <Text style={UpdateStatusStyles.stepCardTime}>
+                          {step.time}
+                        </Text>
+                      )}
+                    </View>
+                    {step.location && (
+                      <View style={UpdateStatusStyles.locationStampContainer}>
+                        <View style={UpdateStatusStyles.locationStampIcon}>
+                          <Icons
+                            name="map-pin"
+                            size={scale(14)}
+                            color={Theme.Colors.white}
+                          />
+                        </View>
+                        <Text style={UpdateStatusStyles.locationStampText}>
+                          {step.location}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                ) : (
+                  <View
+                    style={[
+                      UpdateStatusStyles.stepCard,
+                      UpdateStatusStyles.stepCardActive,
+                    ]}
+                  >
+                    <View style={{ flexDirection: 'column', gap: scale(8) }}>
+                      <Text style={UpdateStatusStyles.stepCardTitle}>
+                        {step.title}
+                      </Text>
+                      <View style={UpdateStatusStyles.locationStampContainer}>
+                        <View style={UpdateStatusStyles.locationStampIcon}>
+                          <Icons
+                            name="map-pin"
+                            size={scale(14)}
+                            color={Theme.Colors.secondary}
+                          />
+                        </View>
+                        <Text
+                          style={UpdateStatusStyles.locationStampText}
+                          numberOfLines={2}
+                        >
+                          {step.location}
+                        </Text>
+                      </View>
+                      <Pressable
+                        style={UpdateStatusStyles.pickLocationButton}
+                        onPress={() => handlePickCurrentLocation(index)}
+                        disabled={pickingLocationForIndex !== null}
+                      >
+                        {pickingLocationForIndex === index ? (
+                          <ActivityIndicator
+                            size="small"
+                            color={Theme.Colors.secondary}
+                          />
+                        ) : (
+                          <Icons
+                            name="map-pin"
+                            size={scale(18)}
+                            color={Theme.Colors.secondary}
+                          />
+                        )}
+                        <Text style={UpdateStatusStyles.pickLocationButtonText}>
+                          {pickingLocationForIndex === index
+                            ? 'Getting location...'
+                            : 'Pick current location'}
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        style={[
+                          UpdateStatusStyles.tapToUpdateButton,
+                          !stepLocations[index] && { opacity: 0.5 },
+                        ]}
+                        onPress={() => handleTapToUpdate(index)}
+                        disabled={!stepLocations[index]}
+                      >
+                        <Text style={UpdateStatusStyles.tapToUpdateText}>
+                          Tap to update
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                )}
+              </View>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+
+      <View style={UpdateStatusStyles.updateStatusButtonContainer}>
+        <Pressable
+          style={UpdateStatusStyles.updateStatusButton}
+          onPress={() => {
+            setRefreshHomeJobsTrigger(Date.now());
+            navigation.navigate('Dashboard', {
+              screen: 'HomeJobs',
+              params: { activeTab: 'completed', refreshJobs: true },
+            });
+          }}
+        >
+          <Icons
+            name="check-circle"
+            size={scale(20)}
+            color={Theme.Colors.white}
+          />
+          <Text style={UpdateStatusStyles.updateStatusButtonText}>
+            Mark as Completed
+          </Text>
+        </Pressable>
+      </View>
+
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={closeModal}
+      >
+        <View style={UpdateStatusStyles.modalOverlay}>
+          <View style={UpdateStatusStyles.confirmModal}>
+            <Text style={UpdateStatusStyles.confirmModalTitle}>
+              CONFIRM STATUS UPDATE
+            </Text>
+            <Text style={UpdateStatusStyles.confirmModalText}>
+              Are you sure you want to update the status to "
+              {selectedStepIndex !== null && steps[selectedStepIndex]?.title}"?
+            </Text>
+            <View style={UpdateStatusStyles.confirmModalButtonContainer}>
+              <TouchableOpacity
+                style={UpdateStatusStyles.confirmModalCancelButton}
+                onPress={closeModal}
+                disabled={updating}
+              >
+                <Text style={UpdateStatusStyles.confirmModalCancelText}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={UpdateStatusStyles.confirmModalConfirmButton}
+                onPress={handleConfirmUpdate}
+                disabled={updating}
+              >
+                {updating ? (
+                  <ActivityIndicator size="small" color={Theme.Colors.white} />
+                ) : (
+                  <>
+                    <Icons
+                      name="check"
+                      size={scale(20)}
+                      color={Theme.Colors.white}
+                    />
+                    <Text style={UpdateStatusStyles.confirmModalConfirmText}>
+                      Confirm
+                    </Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </LinearGradient>
+  );
+};
+
+export default UpdateStatusScreen;

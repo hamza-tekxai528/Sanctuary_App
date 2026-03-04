@@ -1,0 +1,13 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/Romie-Regular.otf",
+      "sha1": "cd1ead2091c00893a2f7fd4129ca1832f8c6a3b4"
+    },
+    {
+      "path": "src/assets/fonts/Romie-Light.otf",
+      "sha1": "652b66ce54853d1445c885c059a354d391a22e9c"
+    }
+  ]
+}

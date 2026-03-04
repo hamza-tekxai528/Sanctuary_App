@@ -9,9 +9,11 @@
 /* Begin PBXBuildFile section */
 		0C80B921A6F3F58F76C31292 /* libPods-Sanctuary_App.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-Sanctuary_App.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		2FE910B7A542460899717BD9 /* Romie-Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 5F813B3B6BD5458EB328FAAB /* Romie-Regular.otf */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		89FC0F9372B0791B9CF5D6DE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		DC4F8C0498224818B8A9A0CF /* Romie-Light.otf in Resources */ = {isa = PBXBuildFile; fileRef = 83A08FBEA80843C49B652CB0 /* Romie-Light.otf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,8 +24,10 @@
 		3B4392A12AC88292D35C810B /* Pods-Sanctuary_App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Sanctuary_App.debug.xcconfig"; path = "Target Support Files/Pods-Sanctuary_App/Pods-Sanctuary_App.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-Sanctuary_App.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Sanctuary_App.release.xcconfig"; path = "Target Support Files/Pods-Sanctuary_App/Pods-Sanctuary_App.release.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-Sanctuary_App.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Sanctuary_App.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5F813B3B6BD5458EB328FAAB /* Romie-Regular.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Romie-Regular.otf"; path = "../src/assets/fonts/Romie-Regular.otf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Sanctuary_App/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Sanctuary_App/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		83A08FBEA80843C49B652CB0 /* Romie-Light.otf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Romie-Light.otf"; path = "../src/assets/fonts/Romie-Light.otf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -51,6 +55,16 @@
 			name = Sanctuary_App;
 			sourceTree = "<group>";
 		};
+		2957EA5A9050454F95DAF68D /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				5F813B3B6BD5458EB328FAAB /* Romie-Regular.otf */,
+				83A08FBEA80843C49B652CB0 /* Romie-Light.otf */,
+			);
+			name = Resources;
+			path = "";
+			sourceTree = "<group>";
+		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -75,6 +89,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				2957EA5A9050454F95DAF68D /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -161,6 +176,8 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				89FC0F9372B0791B9CF5D6DE /* PrivacyInfo.xcprivacy in Resources */,
+				2FE910B7A542460899717BD9 /* Romie-Regular.otf in Resources */,
+				DC4F8C0498224818B8A9A0CF /* Romie-Light.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
