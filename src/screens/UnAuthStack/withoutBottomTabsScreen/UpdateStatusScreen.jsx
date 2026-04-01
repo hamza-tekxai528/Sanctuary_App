@@ -11,8 +11,9 @@ import React, { useState, useEffect } from 'react';
 import Icons from 'react-native-vector-icons/Feather';
 import { useUserStore } from '../../../store/userStore';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../../utils/toastHelper';
 import Theme from '../../../lib/Theme.json';
-import { scale, verticalScale } from '../../../utils/responsive';
+import { scale} from '../../../utils/responsive';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { UpdateStatusStyles } from './style';
@@ -103,9 +104,7 @@ const UpdateStatusScreen = () => {
       setPickingLocationForIndex(null);
       Toast.show({
         type: 'error',
-        text1: 'Location unavailable',
-        text2:
-          'Rebuild the app (Xcode: Product → Clean, then run) for location support.',
+        text1: 'Location is unavailable. Rebuild the app in Xcode (Product → Clean, then run) for location support.',
       });
       return;
     }
@@ -127,8 +126,8 @@ const UpdateStatusScreen = () => {
             });
             Toast.show({
               type: 'success',
-              text1: 'Location',
-              text2: 'Current location captured',
+              text1: 'Location captured',
+              text2: 'Your current location has been saved.',
             });
           } catch {
             setStepLocations(prev => ({
@@ -154,9 +153,7 @@ const UpdateStatusScreen = () => {
           setPickingLocationForIndex(null);
           Toast.show({
             type: 'error',
-            text1: 'Location error',
-            text2:
-              err?.message ?? 'Could not get location. Enable location access.',
+            text1: getFriendlyErrorMessage(err, 'We couldn’t get your location. Please enable location access in Settings.'),
           });
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
@@ -165,10 +162,9 @@ const UpdateStatusScreen = () => {
       setPickingLocationForIndex(null);
       Toast.show({
         type: 'error',
-        text1: 'Location unavailable',
-        text2: e?.message?.includes('linked')
-          ? 'Rebuild the app in Xcode for location support.'
-          : e?.message ?? 'Could not get location.',
+        text1: e?.message?.includes('linked')
+          ? 'Location is unavailable. Rebuild the app in Xcode for location support.'
+          : getFriendlyErrorMessage(e, 'We couldn’t get your location. Please try again.'),
       });
     }
   };
@@ -186,8 +182,7 @@ const UpdateStatusScreen = () => {
     if (!jobId) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Job reference missing. Open from a job detail.',
+        text1: 'Please open this screen from a job (tap a job first, then update status).',
       });
       setModalVisible(false);
       return;
@@ -219,14 +214,14 @@ const UpdateStatusScreen = () => {
         setJobStatusSteps(jobId, { steps: updatedSteps, stepLocations });
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: data?.message ?? 'Status updated',
+          text1: 'Status updated',
+          text2: data?.message ?? 'The job status has been updated.',
         });
         if (updatedSteps.every(s => s.completed)) {
           Toast.show({
             type: 'success',
-            text1: 'Completed',
-            text2: 'All steps completed',
+            text1: 'All done',
+            text2: 'All steps for this job are completed.',
           });
           navigation.navigate('WithOutBottomTabs', {
             screen: 'JobDetailScreen',
@@ -236,18 +231,13 @@ const UpdateStatusScreen = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: data?.message ?? 'Failed to update status',
+          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t update the status. Please try again.',
         });
       }
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2:
-          err?.response?.data?.message ??
-          err?.message ??
-          'Failed to update status',
+        text1: getFriendlyErrorMessage(err, 'We couldn’t update the status. Please try again.'),
       });
     } finally {
       setUpdating(false);

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
 import AppIcons from '../../lib/NativeIcon';
@@ -31,36 +32,20 @@ const ResetPassword = () => {
 
   const handleSubmit = async () => {
     if (!userId || !resetToken) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Session expired. Please start again.',
-      });
+      Toast.show({ type: 'error', text1: 'This link has expired. Please request a new password reset.' });
       navigation.replace('Login');
       return;
     }
     if (!password) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Please enter your new password',
-      });
+      Toast.show({ type: 'error', text1: 'Please enter your new password.' });
       return;
     }
     if (password.length < 8) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Password must be at least 8 characters',
-      });
+      Toast.show({ type: 'error', text1: 'Password must be at least 8 characters long.' });
       return;
     }
     if (password !== confirmPassword) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Passwords do not match',
-      });
+      Toast.show({ type: 'error', text1: 'Passwords do not match. Please enter the same password in both fields.' });
       return;
     }
 
@@ -70,23 +55,18 @@ const ResetPassword = () => {
       if (data?.success) {
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: 'Password reset successfully. Please sign in.',
+          text1: 'Password reset',
+          text2: 'You can now sign in with your new password.',
         });
         navigation.replace('Login');
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: data?.message || 'Failed to reset password',
+          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t reset your password. Please try again.',
         });
       }
     } catch (err) {
-      const msg =
-        err?.response?.data?.message ??
-        err?.message ??
-        'Something went wrong. Please try again.';
-      Toast.show({ type: 'error', text1: 'Error', text2: msg });
+      Toast.show({ type: 'error', text1: getFriendlyErrorMessage(err, 'We couldn’t reset your password. Please try again.') });
     } finally {
       setLoading(false);
     }

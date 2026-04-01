@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
 import { editProfileStyles } from './style';
@@ -49,25 +50,20 @@ const EditProfileScreen = () => {
         setUserDetails(data.payload);
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: data?.message ?? 'User details updated successfully',
+          text1: 'Details saved',
+          text2: data?.message ?? 'Your profile details have been updated.',
         });
         navigation.goBack();
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: data?.message ?? 'Failed to update details',
+          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t save your details. Please try again.',
         });
       }
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2:
-          err?.response?.data?.message ??
-          err?.message ??
-          'Something went wrong. Please try again.',
+        text1: getFriendlyErrorMessage(err, 'We couldn’t save your details. Please try again.'),
       });
     } finally {
       setLoading(false);

@@ -1,9 +1,6 @@
 export const MAPBOX_PUBLIC_KEY =
   'PLACEHOLDER;
 
-/**
- * Reverse geocode: lat, long -> address string using Mapbox Geocoding API
- */
 export const reverseGeocode = async (lat, long) => {
   try {
     const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${long},${lat}.json?access_token=${MAPBOX_PUBLIC_KEY}&limit=1`;

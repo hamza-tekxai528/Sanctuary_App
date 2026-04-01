@@ -13,9 +13,7 @@ import { useUserStore } from '../store/userStore';
 
 const BottomNavigation = () => {
   const Tab = createBottomTabNavigator();
-  const notificationsUnreadCount = useUserStore((s) => s.notificationsUnreadCount);
-  console.log(notificationsUnreadCount, 'notificationsUnreadCount-----------');
-  
+  const notificationsUnreadCount = useUserStore((s) => s.notificationsUnreadCount);  
   const setNotificationsUnreadCount = useUserStore((s) => s.setNotificationsUnreadCount);
 
   useEffect(() => {
@@ -32,40 +30,103 @@ const BottomNavigation = () => {
     return () => { cancelled = true; };
   }, [setNotificationsUnreadCount]);
 
-  const renderTabIcon = (name, label, isFocused, color) => {
-    if (isFocused) {
-      const isSettingsTab = name === 'cog';
-      return (
-        <View
-          style={{
-            position: 'absolute',
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: Theme.Colors.secondary,
-            paddingRight: 20,
-            paddingLeft: isSettingsTab ? verticalScale(12) : 20,
-            paddingVertical: isSettingsTab
-              ? verticalScale(6)
-              : verticalScale(10),
-            borderRadius: Theme.borders.fullRadius,
-            gap: scale(4),
-            marginHorizontal: isSettingsTab ? verticalScale(-20) : scale(-28),
-          }}
-        >
-          <Icons name={name} size={scale(22)} color={Theme.Colors.white} />
-          <Text
+  const renderTabIcon = (name, label, isFocused, color, showBadgeCount) => {
+    const badgeCount = showBadgeCount && notificationsUnreadCount > 0 ? notificationsUnreadCount : null;
+    const iconNode = isFocused ? (
+      (() => {
+        const isSettingsTab = name === 'cog';
+        return (
+          <View
             style={{
-              fontSize: scale(13),
-              fontFamily: 'UniverseBold',
-              color: Theme.Colors.white,
+              position: 'absolute',
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: Theme.Colors.secondary,
+              paddingRight: 20,
+              paddingLeft: isSettingsTab ? verticalScale(12) : 20,
+              paddingVertical: isSettingsTab
+                ? verticalScale(6)
+                : verticalScale(10),
+              borderRadius: Theme.borders.fullRadius,
+              gap: scale(4),
+              marginHorizontal: isSettingsTab ? verticalScale(-20) : scale(-28),
             }}
           >
-            {label}
-          </Text>
-        </View>
-      );
-    }
-    return <Icons name={name} size={scale(24)} color={color} />;
+            <View style={{ position: 'relative' }}>
+              <Icons name={name} size={scale(22)} color={Theme.Colors.white} />
+              {badgeCount != null && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -6,
+                    right: -8,
+                    minWidth: scale(18),
+                    height: scale(18),
+                    borderRadius: scale(9),
+                    backgroundColor: Theme.Colors.white,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: scale(10),
+                      fontWeight: '700',
+                      color: Theme.Colors.secondary,
+                    }}
+                    numberOfLines={1}
+                  >
+                    {badgeCount > 99 ? '99+' : String(badgeCount)}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <Text
+              style={{
+                fontSize: scale(13),
+                fontFamily: 'UniverseBold',
+                color: Theme.Colors.white,
+              }}
+            >
+              {label}
+            </Text>
+          </View>
+        );
+      })()
+    ) : (
+      <View style={{ position: 'relative' }}>
+        <Icons name={name} size={scale(24)} color={color} />
+        {badgeCount != null && (
+          <View
+            style={{
+              position: 'absolute',
+              top: -6,
+              right: -8,
+              minWidth: scale(18),
+              height: scale(18),
+              borderRadius: scale(9),
+              backgroundColor: Theme.Colors.white,
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingHorizontal: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: scale(10),
+                fontWeight: '700',
+                color: Theme.Colors.secondary,
+              }}
+              numberOfLines={1}
+            >
+              {badgeCount > 99 ? '99+' : String(badgeCount)}
+            </Text>
+          </View>
+        )}
+      </View>
+    );
+    return iconNode;
   };
 
   return (
@@ -83,7 +144,7 @@ const BottomNavigation = () => {
         options={({ navigation }) => ({
           tabBarLabel: '',
           tabBarIcon: ({ color, focused }) =>
-            renderTabIcon('home', 'Jobs', focused, color),
+            renderTabIcon('home', 'Jobs', focused, color, false),
         })}
       />
       <Tab.Screen
@@ -92,9 +153,7 @@ const BottomNavigation = () => {
         options={({ navigation }) => ({
           tabBarLabel: '',
           tabBarIcon: ({ color, focused }) =>
-            renderTabIcon('bell', 'Alert', focused, color),
-          tabBarBadge: notificationsUnreadCount > 0 ? notificationsUnreadCount : undefined,
-          tabBarBadgeStyle: navigationStyles.tabBarBadgeStyle,
+            renderTabIcon('bell', 'Alert', focused, color, true),
         })}
       />
       <Tab.Screen
@@ -103,7 +162,7 @@ const BottomNavigation = () => {
         options={({ navigation }) => ({
           tabBarLabel: '',
           tabBarIcon: ({ color, focused }) =>
-            renderTabIcon('cog', 'Settings', focused, color),
+            renderTabIcon('cog', 'Settings', focused, color, false),
         })}
       />
     </Tab.Navigator>

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import { loginstyle } from './style';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
@@ -35,11 +36,11 @@ const Login = () => {
     const password = passwordValue;
 
     if (!email) {
-      Toast.show({ type: 'error', text1: 'Error', text2: 'Please enter your email' });
+      Toast.show({ type: 'error', text1: 'Please enter your email address.' });
       return;
     }
     if (!password) {
-      Toast.show({ type: 'error', text1: 'Error', text2: 'Please enter your password' });
+      Toast.show({ type: 'error', text1: 'Please enter your password.' });
       return;
     }
 
@@ -50,17 +51,13 @@ const Login = () => {
         const { accessToken, user } = data.payload;
         setUser(user, accessToken);
         await AsyncStorage.setItem('accessToken', accessToken);
-        Toast.show({ type: 'success', text1: 'Success', text2: data?.message || 'Login success' });
+        Toast.show({ type: 'success', text1: 'Welcome back!', text2: data?.message || 'You’re signed in.' });
         navigation.replace('Jobs'); // first time after login → Jobs
       } else {
-        Toast.show({ type: 'error', text1: 'Error', text2: data?.message || 'Login failed' });
+        Toast.show({ type: 'error', text1: data?.message && data.message.length < 80 ? data.message : 'Invalid email or password. Please try again.' });
       }
     } catch (err) {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        'Something went wrong. Please try again.';
-      Toast.show({ type: 'error', text1: 'Login Failed', text2: msg });
+      Toast.show({ type: 'error', text1: getFriendlyErrorMessage(err, 'Unable to sign in. Please check your connection and try again.') });
     } finally {
       setLoading(false);
     }

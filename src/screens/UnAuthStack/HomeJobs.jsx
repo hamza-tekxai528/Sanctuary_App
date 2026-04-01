@@ -8,7 +8,7 @@ import {
   Switch,
   TouchableOpacity,
 } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { homeJobs } from './style';
 import Icons from 'react-native-vector-icons/Feather';
 import Theme from '../../lib/Theme.json';
@@ -22,10 +22,17 @@ import {
   useFocusEffect,
 } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import { useUserStore } from '../../store/userStore';
 import { meApi } from '../../api/authApi';
 import { getJobsApi } from '../../api/jobsApi';
 import { getImageUrl } from '../../utils/helper';
+import {
+  connectSocket,
+  setJobCreatedListener,
+  setJobUpdatedListener,
+  setJobDeletedListener,
+} from '../../lib/socketService';
 
 const formatJobDateTime = datetimeStr => {
   if (!datetimeStr) return { date: '—', time: '—' };
@@ -108,17 +115,22 @@ const JobCard = ({ job }) => {
     return 'clock';
   };
   const { date, time } = formatJobDateTime(job.datetime);
+  const timeStr = `${date} • ${time}`;
   const location = job.pickup?.address
     ? job.pickup.address.length > 18
-      ? job.pickup.address.slice(0, 16) + '...'
+      ? job.pickup.address.slice(0, 40) + '...'
       : job.pickup.address
     : '—';
   const passengerCount = job.job_passengers?.length ?? 0;
+  const passengerStr = `${passengerCount} ${passengerCount !== 1 ? 's' : ''}`.trim();
   const statuses = job.status ? [job.status] : [];
 
   return (
     <Pressable
-      style={homeJobs.jobCard}
+      style={({ pressed }) => [
+        homeJobs.jobCard,
+        pressed && { opacity: 0.92 },
+      ]}
       onPress={() =>
         navigation.navigate('WithOutBottomTabs', {
           screen: 'JobDetailScreen',
@@ -156,40 +168,35 @@ const JobCard = ({ job }) => {
             />
           </View>
 
-          <View
-            style={{
-              marginTop: scale(8),
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <View style={homeJobs.jobDetailRow}>
-              <AppIcons.clock
-                size={16}
-                color={Theme.Colors.black}
-                disabled={true}
-              />
-              <Text style={homeJobs.jobDetailText}>
-                {date} • {time}
-              </Text>
+          <View style={homeJobs.jobDetailCellsWrap}>
+            <View style={homeJobs.jobDetailRow1}>
+              <View style={[homeJobs.jobDetailCell, homeJobs.jobDetailCellHalf]}>
+                <AppIcons.clock
+                  size={16}
+                  color={Theme.Colors.black}
+                  disabled={true}
+                />
+                <Text style={homeJobs.jobDetailText} numberOfLines={1}>
+                  {timeStr}
+                </Text>
+              </View>
+              <View style={[homeJobs.jobDetailCell, homeJobs.jobDetailCellHalf]}>
+                <AppIcons.userProfile
+                  size={16}
+                  color={Theme.Colors.black}
+                  disabled={true}
+                />
+                <Text style={homeJobs.jobDetailText}>{passengerStr} Passenger</Text>
+              </View>
             </View>
-            <View style={homeJobs.jobDetailRow}>
+            <View style={[homeJobs.jobDetailCell, homeJobs.jobDetailCellFull]}>
               <AppIcons.locationDot
                 size={16}
                 color={Theme.Colors.black}
                 disabled={true}
               />
-              <Text style={homeJobs.jobDetailText}>{location}</Text>
-            </View>
-            <View style={homeJobs.jobDetailRow}>
-              <AppIcons.userProfile
-                size={16}
-                color={Theme.Colors.black}
-                disabled={true}
-              />
-              <Text style={homeJobs.jobDetailText}>
-                {passengerCount} {passengerCount !== 1 ? 's' : ''}
+              <Text style={homeJobs.jobDetailText} numberOfLines={1}>
+                {location}
               </Text>
             </View>
           </View>
@@ -242,11 +249,7 @@ const HomeJobs = () => {
         if (!cancelled && err?.response?.status !== 401) {
           Toast.show({
             type: 'error',
-            text1: 'Error',
-            text2:
-              err?.response?.data?.message ||
-              err?.message ||
-              'Failed to load profile',
+            text1: getFriendlyErrorMessage(err, 'We couldn’t load your profile. Please try again.'),
           });
         }
       }
@@ -271,11 +274,7 @@ const HomeJobs = () => {
       if (err?.response?.status !== 401) {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2:
-            err?.response?.data?.message ||
-            err?.message ||
-            'Failed to load jobs',
+          text1: getFriendlyErrorMessage(err, 'We couldn’t load your jobs. Please pull to refresh.'),
         });
       }
     } finally {
@@ -305,6 +304,38 @@ const HomeJobs = () => {
       }
     }, [refreshHomeJobsTrigger]),
   );
+
+  useEffect(() => {
+    connectSocket();
+    setJobCreatedListener(payload => {
+      const job = payload?.job ?? payload;
+      if (!job?.id) return;
+      setUpcomingJobs(prev => [job, ...prev]);
+    });
+    setJobUpdatedListener(payload => {
+      const job = payload?.job ?? payload;
+      if (!job?.id) return;
+      const id = job.id;
+      const isCompleted = (job.status || '').toLowerCase() === 'completed';
+      setUpcomingJobs(prev =>
+        prev.filter(j => j.id !== id).concat(isCompleted ? [] : [job]),
+      );
+      setCompletedJobs(prev =>
+        prev.filter(j => j.id !== id).concat(isCompleted ? [job] : []),
+      );
+    });
+    setJobDeletedListener(payload => {
+      const id = payload?.id ?? payload?.job?.id ?? payload?.job;
+      if (id == null) return;
+      setUpcomingJobs(prev => prev.filter(j => j.id !== id));
+      setCompletedJobs(prev => prev.filter(j => j.id !== id));
+    });
+    return () => {
+      setJobCreatedListener(null);
+      setJobUpdatedListener(null);
+      setJobDeletedListener(null);
+    };
+  }, []);
 
   const filteredUpcoming = filterJobsBySearch(upcomingJobs, searchQuery);
   const filteredCompleted = filterJobsBySearch(completedJobs, searchQuery);

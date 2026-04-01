@@ -2,12 +2,14 @@ import { io } from 'socket.io-client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BASE_URL, SOCKET_URL } from '../../baseUrl';
 
-// If connect_error persists, try only polling (no WebSocket)
 const USE_POLLING_ONLY = false;
 
 let socket = null;
 let newMessageListener = null;
 let messageCountAlertListener = null;
+let jobCreatedListener = null;
+let jobUpdatedListener = null;
+let jobDeletedListener = null;
 
 const getSocketUrl = () => {
   const url = (SOCKET_URL ?? BASE_URL)?.trim() ?? '';
@@ -37,16 +39,29 @@ export const connectSocket = async () => {
   socket.on('connect', () => {
     if (__DEV__) console.log('[Socket] connected');
   });
-  socket.on('connect_error', (err) => {
+  socket.on('connect_error', err => {
     if (__DEV__) console.log('[Socket] connect_error', err?.message);
   });
-  socket.on('emitNewMessage', (message) => {
+  socket.on('emitNewMessage', message => {
     if (__DEV__) console.log('[Socket] emitNewMessage', message);
     if (typeof newMessageListener === 'function') newMessageListener(message);
   });
-  socket.on('messageCountAlert', (data) => {
+  socket.on('messageCountAlert', data => {
     if (__DEV__) console.log('[Socket] messageCountAlert', data);
-    if (typeof messageCountAlertListener === 'function') messageCountAlertListener(data);
+    if (typeof messageCountAlertListener === 'function')
+      messageCountAlertListener(data);
+  });
+  socket.on('jobCreated', data => {
+    if (__DEV__) console.log('[Socket] jobCreated', data);
+    if (typeof jobCreatedListener === 'function') jobCreatedListener(data);
+  });
+  socket.on('jobUpdated', data => {
+    if (__DEV__) console.log('[Socket] jobUpdated', data);
+    if (typeof jobUpdatedListener === 'function') jobUpdatedListener(data);
+  });
+  socket.on('jobDeleted', data => {
+    if (__DEV__) console.log('[Socket] jobDeleted', data);
+    if (typeof jobDeletedListener === 'function') jobDeletedListener(data);
   });
   return socket;
 };
@@ -59,14 +74,29 @@ export const disconnectSocket = () => {
   }
   newMessageListener = null;
   messageCountAlertListener = null;
+  jobCreatedListener = null;
+  jobUpdatedListener = null;
+  jobDeletedListener = null;
 };
 
 export const getSocket = () => socket;
 
-export const setNewMessageListener = (fn) => {
+export const setNewMessageListener = fn => {
   newMessageListener = fn;
 };
 
-export const setMessageCountAlertListener = (fn) => {
+export const setMessageCountAlertListener = fn => {
   messageCountAlertListener = fn;
+};
+
+export const setJobCreatedListener = fn => {
+  jobCreatedListener = fn;
+};
+
+export const setJobUpdatedListener = fn => {
+  jobUpdatedListener = fn;
+};
+
+export const setJobDeletedListener = fn => {
+  jobDeletedListener = fn;
 };

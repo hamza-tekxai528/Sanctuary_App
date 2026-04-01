@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import React, { useState, useRef, useEffect } from 'react';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
 import AppIcons from '../../lib/NativeIcon';
@@ -95,8 +96,8 @@ const VerifyOTP = () => {
       if (data?.success && data?.payload?.resetToken) {
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: data?.message || 'OTP verified',
+          text1: 'Code verified',
+          text2: data?.message || 'You can now set a new password.',
         });
         navigation.replace('ResetPassword', {
           userId,
@@ -105,18 +106,13 @@ const VerifyOTP = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Wrong OTP',
-          text2: data?.message || 'Invalid OTP. Please try again.',
+          text1: data?.message && data.message.length < 80 ? data.message : 'The code you entered is incorrect. Please try again.',
         });
       }
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: 'Wrong OTP',
-        text2:
-          err?.response?.data?.message ||
-          err?.message ||
-          'Invalid OTP. Please try again.',
+        text1: getFriendlyErrorMessage(err, 'The code you entered is incorrect. Please try again.'),
       });
     } finally {
       setLoading(false);
@@ -131,17 +127,13 @@ const VerifyOTP = () => {
       startTimer();
       Toast.show({
         type: 'success',
-        text1: 'Success',
-        text2: 'OTP sent again. Check your email.',
+        text1: 'Code sent again',
+        text2: 'Check your email for the new verification code.',
       });
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2:
-          err?.response?.data?.message ||
-          err?.message ||
-          'Failed to resend OTP',
+        text1: getFriendlyErrorMessage(err, 'We couldn’t send a new code. Please try again.'),
       });
     } finally {
       setResendLoading(false);

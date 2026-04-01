@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   RefreshControl,
 } from 'react-native';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { allertStyle } from './style';
 import Theme from '../../lib/Theme.json';
@@ -16,6 +16,7 @@ import { scale } from '../../utils/responsive';
 import Icons from 'react-native-vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import {
   getNotificationsApi,
   getUnreadCountApi,
@@ -58,7 +59,6 @@ const parseAppActionJobId = (appAction) => {
 const AlertScreen = () => {
   const navigation = useNavigation();
   const setNotificationsUnreadCount = useUserStore((s) => s.setNotificationsUnreadCount);
-
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -75,11 +75,7 @@ const AlertScreen = () => {
       if (err?.response?.status !== 401) {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2:
-            err?.response?.data?.message ||
-            err?.message ||
-            'Failed to load notifications',
+          text1: getFriendlyErrorMessage(err, 'We couldn’t load notifications. Pull down to try again.'),
         });
       }
     } finally {
@@ -123,19 +119,19 @@ const AlertScreen = () => {
         );
         Toast.show({
           type: 'success',
-          text1: 'Mark all read',
-          text2: data?.message ?? 'All notifications marked as read.',
+          text1: 'All marked as read',
+          text2: data?.message ?? 'All notifications have been marked as read.',
         });
       } else {
         Toast.show({
           type: 'error',
-          text1: data?.message ?? 'Failed to mark as read',
+          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t mark all as read. Please try again.',
         });
       }
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: err?.response?.data?.message ?? err?.message ?? 'Failed to mark as read',
+        text1: getFriendlyErrorMessage(err, 'We couldn’t mark all as read. Please try again.'),
       });
     } finally {
       setMarkingAllRead(false);
@@ -156,11 +152,11 @@ const AlertScreen = () => {
             useUserStore.getState().notificationsUnreadCount - 1,
           );
         }
-        Toast.show({ type: 'success', text1: 'Notification removed' });
+        Toast.show({ type: 'success', text1: 'Notification removed.' });
       } catch (err) {
         Toast.show({
           type: 'error',
-          text1: err?.response?.data?.message ?? err?.message ?? 'Failed to delete',
+          text1: getFriendlyErrorMessage(err, 'We couldn’t remove this notification. Please try again.'),
         });
       } finally {
         setDeletingId(null);
@@ -230,6 +226,17 @@ const AlertScreen = () => {
   };
 
   const hasUnread = notifications.some((n) => !n.is_read);
+
+  const sortedNotifications = useMemo(() => {
+    return [...notifications].sort((a, b) => {
+      const aRead = !!a.is_read;
+      const bRead = !!b.is_read;
+      if (aRead !== bRead) return aRead ? 1 : -1;
+      const dateA = new Date(a.created_at || 0).getTime();
+      const dateB = new Date(b.created_at || 0).getTime();
+      return dateB - dateA;
+    });
+  }, [notifications]);
 
   return (
     <LinearGradient
@@ -323,7 +330,7 @@ const AlertScreen = () => {
           </View>
         ) : (
           <View style={allertStyle.alertsContainer}>
-            {notifications.map((n) => (
+            {sortedNotifications.map((n) => (
               <AlertCard key={n.id} notification={n} />
             ))}
           </View>

@@ -17,11 +17,15 @@ const JobChatSection = ({ job }) => {
       <Text style={jobDetailStyles.sectionDescription}>
         You have 2 messages from the dispatcher and guest communications.
       </Text>
-      <Pressable 
-        style={[jobDetailStyles.acceptButton, { marginTop: scale(12), }]}
+      <Pressable
+        style={[jobDetailStyles.acceptButton, { marginTop: scale(12) }]}
         onPress={handleOpenChat}
       >
-        <Icons name="message-circle" size={scale(18)} color={Theme.Colors.white} />
+        <Icons
+          name="message-circle"
+          size={scale(18)}
+          color={Theme.Colors.white}
+        />
         <Text style={jobDetailStyles.acceptButtonText}>Open Chat</Text>
       </Pressable>
     </View>

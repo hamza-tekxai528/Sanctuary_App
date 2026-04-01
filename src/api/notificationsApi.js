@@ -9,5 +9,5 @@ export const getUnreadCountApi = () =>
 export const markAllNotificationsReadApi = () =>
   axiosInstance.patch('api/v1/notifications/mark-all-read');
 
-export const deleteNotificationApi = (id) =>
+export const deleteNotificationApi = id =>
   axiosInstance.delete(`api/v1/notifications/${id}`);

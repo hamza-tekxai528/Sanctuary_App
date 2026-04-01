@@ -10,6 +10,7 @@ import {
 import React, { useState, useEffect } from 'react';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../../utils/toastHelper';
 import Icons from 'react-native-vector-icons/Feather';
 import MCIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Theme from '../../../lib/Theme.json';
@@ -61,22 +62,20 @@ const MyDetailsScreen = () => {
         setUserDetails(data.payload);
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: data?.message ?? 'Details saved successfully',
+          text1: 'Details saved',
+          text2: data?.message ?? 'Your details have been saved successfully.',
         });
         navigation.goBack();
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: data?.message ?? 'Failed to save details',
+          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t save your details. Please try again.',
         });
       }
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: err?.response?.data?.message ?? err?.message ?? 'Failed to save details',
+        text1: getFriendlyErrorMessage(err, 'We couldn’t save your details. Please try again.'),
       });
     } finally {
       setSavingDetails(false);
@@ -104,15 +103,15 @@ const MyDetailsScreen = () => {
     const descTrim = issueDescription.trim();
 
     if (!typeTrim) {
-      Toast.show({ type: 'error', text1: 'Validation', text2: 'Please select an issue type.' });
+      Toast.show({ type: 'error', text1: 'Please select an issue type.' });
       return;
     }
     if (!descTrim) {
-      Toast.show({ type: 'error', text1: 'Validation', text2: 'Please enter a description.' });
+      Toast.show({ type: 'error', text1: 'Please enter a description of the issue.' });
       return;
     }
     if (!jobId) {
-      Toast.show({ type: 'error', text1: 'Validation', text2: 'Job reference is missing. Open this screen from a job.' });
+      Toast.show({ type: 'error', text1: 'Please open this screen from a job to submit a report.' });
       return;
     }
 
@@ -148,8 +147,7 @@ const MyDetailsScreen = () => {
     } catch (err) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: err?.response?.data?.message ?? err?.message ?? 'Failed to submit report',
+        text1: getFriendlyErrorMessage(err, 'We couldn’t submit your report. Please try again.'),
       });
     } finally {
       setSubmittingReport(false);

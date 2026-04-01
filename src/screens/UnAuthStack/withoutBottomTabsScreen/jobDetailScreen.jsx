@@ -6,12 +6,13 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Icons from 'react-native-vector-icons/Feather';
 import Theme from '../../../lib/Theme.json';
 import { scale, verticalScale } from '../../../utils/responsive';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../../utils/toastHelper';
 import { jobDetailStyles } from './style';
 import BriefingSection from './BriefingSection';
 import LocationsSection from './LocationsSection';
@@ -62,11 +63,7 @@ const JobDetailScreen = () => {
         if (!cancelled && err?.response?.status !== 401) {
           Toast.show({
             type: 'error',
-            text1: 'Error',
-            text2:
-              err?.response?.data?.message ||
-              err?.message ||
-              'Failed to load job',
+            text1: getFriendlyErrorMessage(err, 'We couldn’t load this job. Please try again.'),
           });
         }
       } finally {
@@ -77,6 +74,14 @@ const JobDetailScreen = () => {
     return () => {
       cancelled = true;
     };
+  }, [jobId]);
+
+  const refetchJob = useCallback(async () => {
+    if (!jobId) return;
+    try {
+      const { data } = await getJobByIdApi(jobId);
+      if (data?.success && data?.payload) setJob(data.payload);
+    } catch (_) {}
   }, [jobId]);
 
   const toggleSection = section => {
@@ -235,7 +240,7 @@ const JobDetailScreen = () => {
           subtitle={`(${passengerCount})`}
           sectionKey="passengers"
         >
-          <PassengerSection job={displayJob} />
+          <PassengerSection job={displayJob} onJobUpdated={refetchJob} />
         </SectionCard>
 
         <SectionCard

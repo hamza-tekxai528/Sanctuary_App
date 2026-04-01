@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
 import { changePasswordStyles } from './style';
@@ -59,35 +60,19 @@ const ChangePasswordScreen = () => {
 
   const handleUpdatePassword = async () => {
     if (!currentPassword.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Please enter your current password',
-      });
+      Toast.show({ type: 'error', text1: 'Please enter your current password.' });
       return;
     }
     if (!newPassword.trim()) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Please enter a new password',
-      });
+      Toast.show({ type: 'error', text1: 'Please enter a new password.' });
       return;
     }
     if (newPassword.length < 8) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'New password must be at least 8 characters',
-      });
+      Toast.show({ type: 'error', text1: 'New password must be at least 8 characters long.' });
       return;
     }
     if (newPassword !== confirmPassword) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'New password and confirm password do not match',
-      });
+      Toast.show({ type: 'error', text1: 'New password and confirm password do not match. Please enter the same password in both fields.' });
       return;
     }
 
@@ -97,23 +82,18 @@ const ChangePasswordScreen = () => {
       if (data?.success) {
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: data?.message ?? 'Password updated successfully',
+          text1: 'Password updated',
+          text2: data?.message ?? 'You can now use your new password to sign in.',
         });
         navigation.goBack();
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: data?.message ?? 'Failed to update password',
+          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t update your password. Please try again.',
         });
       }
     } catch (err) {
-      const msg =
-        err?.response?.data?.message ??
-        err?.message ??
-        'Something went wrong. Please try again.';
-      Toast.show({ type: 'error', text1: 'Error', text2: msg });
+      Toast.show({ type: 'error', text1: getFriendlyErrorMessage(err, 'We couldn’t update your password. Please try again.') });
     } finally {
       setLoading(false);
     }

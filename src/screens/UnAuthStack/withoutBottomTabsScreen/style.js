@@ -1060,7 +1060,7 @@ const UpdateStatusStyles = StyleSheet.create({
     position: 'absolute',
     top: scale(40),
     width: 2,
-    height: verticalScale(160),
+    height: verticalScale(210),
     backgroundColor: '#ddd',
   },
   timelineLineCompleted: {

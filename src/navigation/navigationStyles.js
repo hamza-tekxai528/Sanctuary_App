@@ -20,11 +20,8 @@ const navigationStyles = StyleSheet.create({
     elevation: 2,
   },
   tabBarBadgeStyle: {
-    backgroundColor: Theme.Colors.secondary,
-    color: Theme.Colors.white,
-    fontSize: scale(10),
-    minWidth: scale(18),
-    height: scale(18),
+    backgroundColor: Theme.Colors.white,
+    color: Theme.Colors.secondary,
   },
 });
 

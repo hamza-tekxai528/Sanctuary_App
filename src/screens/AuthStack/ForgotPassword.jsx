@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
 import AppIcons from '../../lib/NativeIcon';
@@ -26,11 +27,7 @@ const ForgotPassword = () => {
   const handleSubmit = async () => {
     const trimmed = email.trim();
     if (!trimmed) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Please enter your email',
-      });
+      Toast.show({ type: 'error', text1: 'Please enter your email address to receive the reset link.' });
       return;
     }
 
@@ -40,8 +37,8 @@ const ForgotPassword = () => {
       if (data?.success && data?.payload?.id != null) {
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: data?.message || 'OTP sent successfully',
+          text1: 'Check your email',
+          text2: data?.message || 'We’ve sent a verification code to your email.',
         });
         navigation.replace('VerifyOTP', {
           userId: data.payload.id,
@@ -50,16 +47,11 @@ const ForgotPassword = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: data?.message || 'Something went wrong',
+          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t send the code. Please check your email and try again.',
         });
       }
     } catch (err) {
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        'Something went wrong. Please try again.';
-      Toast.show({ type: 'error', text1: 'Error', text2: msg });
+      Toast.show({ type: 'error', text1: getFriendlyErrorMessage(err, 'We couldn’t send the reset code. Please try again.') });
     } finally {
       setLoading(false);
     }

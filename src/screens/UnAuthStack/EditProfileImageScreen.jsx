@@ -10,6 +10,7 @@ import {
 import React, { useState, useEffect } from 'react';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
+import { getFriendlyErrorMessage } from '../../utils/toastHelper';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
 import { editProfileStyles, settingStyles } from './style';
@@ -63,6 +64,8 @@ const EditProfileImageScreen = () => {
         });
       }
       const { data } = await updateUserProfileApi(userId, formData);
+      console.log(JSON.stringify(data, null, 2));
+      
       const raw = data?.payload ?? data?.user ?? data?.data;
       if (raw) {
         const updated = {
@@ -73,18 +76,16 @@ const EditProfileImageScreen = () => {
       }
       Toast.show({
         type: 'success',
-        text1: 'Success',
-        text2: data?.message ?? 'Profile updated successfully',
+        text1: 'Profile updated',
+        text2: data?.message ?? 'Your profile photo and details have been saved.',
       });
       navigation.goBack();
     } catch (err) {
+      console.log(JSON.stringify(err.response.data, null, 2));
+      
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2:
-          err?.response?.data?.message ??
-          err?.message ??
-          'Failed to update profile',
+        text1: getFriendlyErrorMessage(err, 'We couldn’t update your profile. Please try again.'),
       });
     } finally {
       setSaving(false);
