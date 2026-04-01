@@ -1,7 +1,7 @@
 import axiosInstance from './AxiosInstance';
 
-export const loginApi = (email, password) =>
-  axiosInstance.post('api/v1/auth/login', { email, password });
+export const loginApi = (email, password, platform = 'mobile') =>
+  axiosInstance.post('api/v1/auth/login', { email, password, platform });
 
 export const changePasswordApi = (currentPassword, newPassword) =>
   axiosInstance.post('api/v1/auth/change-password', {

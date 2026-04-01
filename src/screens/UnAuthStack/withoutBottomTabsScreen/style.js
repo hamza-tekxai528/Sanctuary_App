@@ -149,7 +149,6 @@ const jobDetailStyles = StyleSheet.create({
     flexDirection: 'row',
     gap: scale(12),
     paddingVertical: verticalScale(8),
-    paddingRight: scale(50),
   },
   locationNumber: {
     width: scale(32),
@@ -178,7 +177,6 @@ const jobDetailStyles = StyleSheet.create({
     fontWeight: '700',
     color: Theme.Colors.black,
     marginBottom: verticalScale(4),
-   
   },
   locationAddress: {
     fontSize: scale(13),
@@ -204,6 +202,23 @@ const jobDetailStyles = StyleSheet.create({
     width: scale(2),
     height: verticalScale(100),
     backgroundColor: Theme.Colors.primary,
+  },
+  openMapsButton: {
+    marginTop: verticalScale(20),
+    backgroundColor: Theme.Colors.secondary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(10),
+    paddingHorizontal: scale(20),
+    paddingVertical: verticalScale(14),
+    borderRadius: scale(12),
+  },
+  openMapsButtonText: {
+    fontSize: scale(15),
+    fontWeight: '700',
+    color: Theme.Colors.white,
+    fontFamily: 'UniverseBold',
   },
   attachmentItem: {
     flexDirection: 'row',
@@ -1060,7 +1075,7 @@ const UpdateStatusStyles = StyleSheet.create({
     position: 'absolute',
     top: scale(40),
     width: 2,
-    height: verticalScale(210),
+    height: verticalScale(160),
     backgroundColor: '#ddd',
   },
   timelineLineCompleted: {
@@ -1138,23 +1153,6 @@ const UpdateStatusStyles = StyleSheet.create({
     fontFamily: 'UniverseRegular',
     fontWeight: '600',
     flex: 1,
-  },
-  pickLocationButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: scale(8),
-    paddingVertical: verticalScale(10),
-    paddingHorizontal: scale(16),
-    borderRadius: scale(12),
-    borderWidth: 1.5,
-    borderColor: Theme.Colors.secondary,
-    marginBottom: verticalScale(10),
-  },
-  pickLocationButtonText: {
-    fontSize: scale(13),
-    fontWeight: '600',
-    color: Theme.Colors.secondary,
   },
   tapToUpdateButton: {
     backgroundColor: Theme.Colors.secondary,

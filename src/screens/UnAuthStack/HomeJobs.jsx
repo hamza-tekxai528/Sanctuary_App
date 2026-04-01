@@ -368,28 +368,6 @@ const HomeJobs = () => {
               </Text>
             </View>
           </View>
-          {/* <View style={homeJobs.statusSection}>
-            <Switch
-              value={isActive}
-              onValueChange={setIsActive}
-              trackColor={{
-                false: Theme.Colors.primary,
-                true: Theme.Colors.secondary,
-              }}
-              thumbColor={
-                isActive ? Theme.Colors.primary : Theme.Colors.secondary
-              }
-              style={homeJobs.switch}
-            />
-            <Text
-              style={[
-                homeJobs.activeStatus,
-                { color: isActive ? '#4caf50' : Theme.Colors.secondary },
-              ]}
-            >
-              {isActive ? 'Active' : 'Inactive'}
-            </Text>
-          </View> */}
         </View>
 
         <View style={homeJobs.partnerSection}>

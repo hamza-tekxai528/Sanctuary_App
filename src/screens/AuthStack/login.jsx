@@ -46,13 +46,13 @@ const Login = () => {
 
     setLoading(true);
     try {
-      const { data } = await loginApi(email, password);
+      const { data } = await loginApi(email, password, 'mobile');
       if (data?.success && data?.payload) {
         const { accessToken, user } = data.payload;
         setUser(user, accessToken);
         await AsyncStorage.setItem('accessToken', accessToken);
         Toast.show({ type: 'success', text1: 'Welcome back!', text2: data?.message || 'You’re signed in.' });
-        navigation.replace('Jobs'); // first time after login → Jobs
+        navigation.replace('Jobs');
       } else {
         Toast.show({ type: 'error', text1: data?.message && data.message.length < 80 ? data.message : 'Invalid email or password. Please try again.' });
       }
