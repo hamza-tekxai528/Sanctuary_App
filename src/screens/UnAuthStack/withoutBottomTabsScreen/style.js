@@ -177,6 +177,7 @@ const jobDetailStyles = StyleSheet.create({
     fontWeight: '700',
     color: Theme.Colors.black,
     marginBottom: verticalScale(4),
+    width:"57%",
   },
   locationAddress: {
     fontSize: scale(13),
@@ -1075,7 +1076,7 @@ const UpdateStatusStyles = StyleSheet.create({
     position: 'absolute',
     top: scale(40),
     width: 2,
-    height: verticalScale(160),
+    height: verticalScale(210),
     backgroundColor: '#ddd',
   },
   timelineLineCompleted: {
@@ -1166,6 +1167,24 @@ const UpdateStatusStyles = StyleSheet.create({
     fontSize: scale(13),
     fontWeight: '700',
     color: Theme.Colors.white,
+  },
+  pickLocationButton: {
+    backgroundColor: Theme.Colors.primary,
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    borderRadius: scale(12),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(8),
+    borderWidth: 1,
+    borderColor: Theme.Colors.secondary,
+  },
+  pickLocationButtonText: {
+    fontSize: scale(13),
+    fontWeight: '600',
+    color: Theme.Colors.secondary,
+    fontFamily: 'UniverseBold',
   },
   updateStatusButtonContainer: {
     position: 'absolute',
@@ -1262,6 +1281,44 @@ const UpdateStatusStyles = StyleSheet.create({
     fontSize: scale(15),
     fontWeight: '700',
     color: Theme.Colors.white,
+  },
+  // Disabled States
+  timelineDotDisabled: {
+    backgroundColor: '#F0F0F0',
+    borderColor: '#D0D0D0',
+  },
+  timelineLineDisabled: {
+    backgroundColor: '#D0D0D0',
+  },
+  stepCardDisabled: {
+    backgroundColor: '#F9F9F9',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
+    opacity: 0.6,
+  },
+  stepCardTitleDisabled: {
+    color: '#999',
+  },
+  locationStampIconDisabled: {
+    backgroundColor: '#E8E8E8',
+  },
+  locationStampTextDisabled: {
+    color: '#999',
+  },
+  pickLocationButtonDisabled: {
+    backgroundColor: '#F9F9F9',
+    borderColor: '#D0D0D0',
+    opacity: 0.5,
+  },
+  pickLocationButtonTextDisabled: {
+    color: '#999',
+  },
+  tapToUpdateButtonDisabled: {
+    backgroundColor: '#D0D0D0',
+    opacity: 0.5,
+  },
+  tapToUpdateTextDisabled: {
+    color: '#777',
   },
 });
 

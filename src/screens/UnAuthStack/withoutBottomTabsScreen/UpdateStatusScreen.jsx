@@ -280,134 +280,170 @@ const UpdateStatusScreen = () => {
           {jobTitle || 'Job'}
         </Text>
         <View style={UpdateStatusStyles.timelineContainer}>
-          {steps.map((step, index) => (
-            <View key={index} style={UpdateStatusStyles.timelineWrapper}>
-              <View style={UpdateStatusStyles.timelineColumn}>
-                <View
-                  style={[
-                    UpdateStatusStyles.timelineDot,
-                    step.completed && UpdateStatusStyles.timelineDotCompleted,
-                  ]}
-                >
-                  {step.completed && (
-                    <Icons
-                      name="check"
-                      size={scale(16)}
-                      color={Theme.Colors.white}
+          {steps.map((step, index) => {
+            const isCurrentStep = index === currentStepIndex;
+            const isStepDisabled = index > currentStepIndex;
+
+            return (
+              <View key={index} style={UpdateStatusStyles.timelineWrapper}>
+                <View style={UpdateStatusStyles.timelineColumn}>
+                  <View
+                    style={[
+                      UpdateStatusStyles.timelineDot,
+                      step.completed && UpdateStatusStyles.timelineDotCompleted,
+                      isStepDisabled && UpdateStatusStyles.timelineDotDisabled,
+                    ]}
+                  >
+                    {step.completed && (
+                      <Icons
+                        name="check"
+                        size={scale(16)}
+                        color={Theme.Colors.white}
+                      />
+                    )}
+                  </View>
+                  {index < steps.length - 1 && (
+                    <View
+                      style={[
+                        UpdateStatusStyles.timelineLine,
+                        index < currentStepIndex &&
+                          UpdateStatusStyles.timelineLineCompleted,
+                        isStepDisabled && UpdateStatusStyles.timelineLineDisabled,
+                      ]}
                     />
                   )}
                 </View>
-                {index < steps.length - 1 && (
-                  <View
-                    style={[
-                      UpdateStatusStyles.timelineLine,
-                      index < currentStepIndex &&
-                        UpdateStatusStyles.timelineLineCompleted,
-                    ]}
-                  />
-                )}
-              </View>
 
-              <View style={UpdateStatusStyles.stepCardWrapper}>
-                {step.completed ? (
-                  <View
-                    style={[
-                      UpdateStatusStyles.stepCard,
-                      UpdateStatusStyles.stepCardCompleted,
-                    ]}
-                  >
-                    <View>
-                      <Text style={UpdateStatusStyles.stepCardTitle}>
-                        {step.title}
-                      </Text>
-                      {step.time && (
-                        <Text style={UpdateStatusStyles.stepCardTime}>
-                          {step.time}
+                <View style={UpdateStatusStyles.stepCardWrapper}>
+                  {step.completed ? (
+                    <View
+                      style={[
+                        UpdateStatusStyles.stepCard,
+                        UpdateStatusStyles.stepCardCompleted,
+                      ]}
+                    >
+                      <View>
+                        <Text style={UpdateStatusStyles.stepCardTitle}>
+                          {step.title}
                         </Text>
+                        {step.time && (
+                          <Text style={UpdateStatusStyles.stepCardTime}>
+                            {step.time}
+                          </Text>
+                        )}
+                      </View>
+                      {step.location && (
+                        <View style={UpdateStatusStyles.locationStampContainer}>
+                          <View style={UpdateStatusStyles.locationStampIcon}>
+                            <Icons
+                              name="map-pin"
+                              size={scale(14)}
+                              color={Theme.Colors.white}
+                            />
+                          </View>
+                          <Text style={UpdateStatusStyles.locationStampText}>
+                            {step.location}
+                          </Text>
+                        </View>
                       )}
                     </View>
-                    {step.location && (
-                      <View style={UpdateStatusStyles.locationStampContainer}>
-                        <View style={UpdateStatusStyles.locationStampIcon}>
-                          <Icons
-                            name="map-pin"
-                            size={scale(14)}
-                            color={Theme.Colors.white}
-                          />
-                        </View>
-                        <Text style={UpdateStatusStyles.locationStampText}>
-                          {step.location}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                ) : (
-                  <View
-                    style={[
-                      UpdateStatusStyles.stepCard,
-                      UpdateStatusStyles.stepCardActive,
-                    ]}
-                  >
-                    <View style={{ flexDirection: 'column', gap: scale(8) }}>
-                      <Text style={UpdateStatusStyles.stepCardTitle}>
-                        {step.title}
-                      </Text>
-                      <View style={UpdateStatusStyles.locationStampContainer}>
-                        <View style={UpdateStatusStyles.locationStampIcon}>
-                          <Icons
-                            name="map-pin"
-                            size={scale(14)}
-                            color={Theme.Colors.secondary}
-                          />
-                        </View>
+                  ) : (
+                    <View
+                      style={[
+                        UpdateStatusStyles.stepCard,
+                        isCurrentStep
+                          ? UpdateStatusStyles.stepCardActive
+                          : UpdateStatusStyles.stepCardDisabled,
+                      ]}
+                    >
+                      <View style={{ flexDirection: 'column', gap: scale(8) }}>
                         <Text
-                          style={UpdateStatusStyles.locationStampText}
-                          numberOfLines={2}
+                          style={[
+                            UpdateStatusStyles.stepCardTitle,
+                            isStepDisabled && UpdateStatusStyles.stepCardTitleDisabled,
+                          ]}
                         >
-                          {step.location}
+                          {step.title}
                         </Text>
+                        <View style={UpdateStatusStyles.locationStampContainer}>
+                          <View
+                            style={[
+                              UpdateStatusStyles.locationStampIcon,
+                              isStepDisabled && UpdateStatusStyles.locationStampIconDisabled,
+                            ]}
+                          >
+                            <Icons
+                              name="map-pin"
+                              size={scale(14)}
+                              color={isStepDisabled ? Theme.Colors.gray : Theme.Colors.secondary}
+                            />
+                          </View>
+                          <Text
+                            style={[
+                              UpdateStatusStyles.locationStampText,
+                              isStepDisabled && UpdateStatusStyles.locationStampTextDisabled,
+                            ]}
+                            numberOfLines={2}
+                          >
+                            {step.location}
+                          </Text>
+                        </View>
+                        <Pressable
+                          style={[
+                            UpdateStatusStyles.pickLocationButton,
+                            isStepDisabled && UpdateStatusStyles.pickLocationButtonDisabled,
+                          ]}
+                          onPress={() => handlePickCurrentLocation(index)}
+                          disabled={pickingLocationForIndex !== null || isStepDisabled}
+                        >
+                          {pickingLocationForIndex === index ? (
+                            <ActivityIndicator
+                              size="small"
+                              color={isStepDisabled ? Theme.Colors.gray : Theme.Colors.secondary}
+                            />
+                          ) : (
+                            <Icons
+                              name="map-pin"
+                              size={scale(18)}
+                              color={isStepDisabled ? Theme.Colors.gray : Theme.Colors.secondary}
+                            />
+                          )}
+                          <Text
+                            style={[
+                              UpdateStatusStyles.pickLocationButtonText,
+                              isStepDisabled && UpdateStatusStyles.pickLocationButtonTextDisabled,
+                            ]}
+                          >
+                            {pickingLocationForIndex === index
+                              ? 'Getting location...'
+                              : 'Pick current location'}
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          style={[
+                            UpdateStatusStyles.tapToUpdateButton,
+                            !stepLocations[index] && { opacity: 0.5 },
+                            isStepDisabled && UpdateStatusStyles.tapToUpdateButtonDisabled,
+                          ]}
+                          onPress={() => handleTapToUpdate(index)}
+                          disabled={!stepLocations[index] || isStepDisabled}
+                        >
+                          <Text
+                            style={[
+                              UpdateStatusStyles.tapToUpdateText,
+                              isStepDisabled && UpdateStatusStyles.tapToUpdateTextDisabled,
+                            ]}
+                          >
+                            {isStepDisabled ? 'Complete previous step' : 'Tap to update'}
+                          </Text>
+                        </Pressable>
                       </View>
-                      <Pressable
-                        style={UpdateStatusStyles.pickLocationButton}
-                        onPress={() => handlePickCurrentLocation(index)}
-                        disabled={pickingLocationForIndex !== null}
-                      >
-                        {pickingLocationForIndex === index ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Theme.Colors.secondary}
-                          />
-                        ) : (
-                          <Icons
-                            name="map-pin"
-                            size={scale(18)}
-                            color={Theme.Colors.secondary}
-                          />
-                        )}
-                        <Text style={UpdateStatusStyles.pickLocationButtonText}>
-                          {pickingLocationForIndex === index
-                            ? 'Getting location...'
-                            : 'Pick current location'}
-                        </Text>
-                      </Pressable>
-                      <Pressable
-                        style={[
-                          UpdateStatusStyles.tapToUpdateButton,
-                          !stepLocations[index] && { opacity: 0.5 },
-                        ]}
-                        onPress={() => handleTapToUpdate(index)}
-                        disabled={!stepLocations[index]}
-                      >
-                        <Text style={UpdateStatusStyles.tapToUpdateText}>
-                          Tap to update
-                        </Text>
-                      </Pressable>
                     </View>
-                  </View>
-                )}
+                  )}
+                </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       </ScrollView>
 
