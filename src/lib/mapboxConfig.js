@@ -1,5 +1,5 @@
-export const MAPBOX_PUBLIC_KEY =
-  'PLACEHOLDER;
+// Use environment variable - get from .env file
+export const MAPBOX_PUBLIC_KEY = process.env.REACT_APP_MAPBOX_PUBLIC_KEY || '';
 
 export const reverseGeocode = async (lat, long) => {
   try {
