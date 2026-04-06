@@ -29,7 +29,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const setUser = useUserStore((s) => s.setUser);
+  const setUser = useUserStore(s => s.setUser);
 
   const handleLogin = async () => {
     const email = emailValue.trim();
@@ -51,13 +51,29 @@ const Login = () => {
         const { accessToken, user } = data.payload;
         setUser(user, accessToken);
         await AsyncStorage.setItem('accessToken', accessToken);
-        Toast.show({ type: 'success', text1: 'Welcome back!', text2: data?.message || 'You’re signed in.' });
+        Toast.show({
+          type: 'success',
+          text1: 'Welcome back!',
+          text2: data?.message || 'You’re signed in.',
+        });
         navigation.replace('Jobs');
       } else {
-        Toast.show({ type: 'error', text1: data?.message && data.message.length < 80 ? data.message : 'Invalid email or password. Please try again.' });
+        Toast.show({
+          type: 'error',
+          text1:
+            data?.message && data.message.length < 80
+              ? data.message
+              : 'Invalid email or password. Please try again.',
+        });
       }
     } catch (err) {
-      Toast.show({ type: 'error', text1: getFriendlyErrorMessage(err, 'Unable to sign in. Please check your connection and try again.') });
+      Toast.show({
+        type: 'error',
+        text1: getFriendlyErrorMessage(
+          err,
+          'Unable to sign in. Please check your connection and try again.',
+        ),
+      });
     } finally {
       setLoading(false);
     }

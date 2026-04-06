@@ -1,5 +1,12 @@
-import { View, Text, ScrollView, TouchableOpacity, Pressable, TextInput } from 'react-native'
-import React, { useState, useRef } from 'react'
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Pressable,
+  TextInput,
+} from 'react-native';
+import React, { useState, useRef } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import Theme from '../../lib/Theme.json';
 import { otpStyle } from './style';
@@ -11,11 +18,10 @@ const Otp = () => {
   const [otpCode, setOtpCode] = useState(['', '', '', '', '', '']);
   const [focusedIndex, setFocusedIndex] = useState(0);
   const inputRefs = useRef([]);
-  const phoneNumber = '34543543'; 
+  const phoneNumber = '34543543';
 
   const handleTextChange = (text, index) => {
     const newOtp = [...otpCode];
-    
     if (text.length > 1) {
       const pastedDigits = text.split('').slice(0, 6 - index);
       pastedDigits.forEach((digit, i) => {
@@ -23,14 +29,12 @@ const Otp = () => {
           newOtp[index + i] = digit;
         }
       });
-      setOtpCode(newOtp);      
+      setOtpCode(newOtp);
       const lastFilledIndex = Math.min(index + pastedDigits.length, 5);
       inputRefs.current[lastFilledIndex]?.focus();
     } else {
       newOtp[index] = text;
       setOtpCode(newOtp);
-      
-      // Auto move to next input
       if (text && index < 5) {
         inputRefs.current[index + 1]?.focus();
       }
@@ -63,10 +67,12 @@ const Otp = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={otpStyle.header}>
-          <Pressable
-            onPress={() => navigation.goBack()}
-          >
-            <AppIcons.leftArrow size={25} color={Theme.Colors.secondary} disabled={true} />
+          <Pressable onPress={() => navigation.goBack()}>
+            <AppIcons.leftArrow
+              size={25}
+              color={Theme.Colors.secondary}
+              disabled={true}
+            />
           </Pressable>
           <Text style={otpStyle.headerLogo}>SANCTUARY</Text>
         </View>
@@ -78,23 +84,26 @@ const Otp = () => {
         </Text>
 
         <View style={otpStyle.otpContainer}>
-          {[0, 1, 2, 3, 4, 5].map((index) => (
-            <View 
-              key={index} 
+          {[0, 1, 2, 3, 4, 5].map(index => (
+            <View
+              key={index}
               style={[
                 otpStyle.otpBox,
-                focusedIndex === index && { borderColor: Theme.Colors.secondary, borderWidth: 1.5 }
+                focusedIndex === index && {
+                  borderColor: Theme.Colors.secondary,
+                  borderWidth: 1.5,
+                },
               ]}
             >
               <TextInput
-                ref={(ref) => (inputRefs.current[index] = ref)}
+                ref={ref => (inputRefs.current[index] = ref)}
                 style={otpStyle.otpBoxText}
                 maxLength={1}
                 keyboardType="numeric"
                 value={otpCode[index]}
-                caretHidden={false} 
-                onChangeText={(text) => handleTextChange(text, index)}
-                onKeyPress={(e) => handleKeyPress(e, index)}
+                caretHidden={false}
+                onChangeText={text => handleTextChange(text, index)}
+                onKeyPress={e => handleKeyPress(e, index)}
                 onFocus={() => setFocusedIndex(index)}
                 onBlur={() => setFocusedIndex(-1)}
               />
@@ -103,7 +112,10 @@ const Otp = () => {
         </View>
 
         <TouchableOpacity
-          style={[otpStyle.verifyButton, isComplete && { backgroundColor: Theme.Colors.secondary }]}
+          style={[
+            otpStyle.verifyButton,
+            isComplete && { backgroundColor: Theme.Colors.secondary },
+          ]}
           onPress={handleVerifyCode}
           disabled={!isComplete}
         >
@@ -115,7 +127,7 @@ const Otp = () => {
         </Pressable>
       </ScrollView>
     </LinearGradient>
-  )
-}
+  );
+};
 
-export default Otp
+export default Otp;

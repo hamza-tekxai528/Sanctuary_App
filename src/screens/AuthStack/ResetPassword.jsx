@@ -32,7 +32,10 @@ const ResetPassword = () => {
 
   const handleSubmit = async () => {
     if (!userId || !resetToken) {
-      Toast.show({ type: 'error', text1: 'This link has expired. Please request a new password reset.' });
+      Toast.show({
+        type: 'error',
+        text1: 'This link has expired. Please request a new password reset.',
+      });
       navigation.replace('Login');
       return;
     }
@@ -41,11 +44,18 @@ const ResetPassword = () => {
       return;
     }
     if (password.length < 8) {
-      Toast.show({ type: 'error', text1: 'Password must be at least 8 characters long.' });
+      Toast.show({
+        type: 'error',
+        text1: 'Password must be at least 8 characters long.',
+      });
       return;
     }
     if (password !== confirmPassword) {
-      Toast.show({ type: 'error', text1: 'Passwords do not match. Please enter the same password in both fields.' });
+      Toast.show({
+        type: 'error',
+        text1:
+          'Passwords do not match. Please enter the same password in both fields.',
+      });
       return;
     }
 
@@ -62,11 +72,20 @@ const ResetPassword = () => {
       } else {
         Toast.show({
           type: 'error',
-          text1: data?.message && data.message.length < 80 ? data.message : 'We couldn’t reset your password. Please try again.',
+          text1:
+            data?.message && data.message.length < 80
+              ? data.message
+              : 'We couldn’t reset your password. Please try again.',
         });
       }
     } catch (err) {
-      Toast.show({ type: 'error', text1: getFriendlyErrorMessage(err, 'We couldn’t reset your password. Please try again.') });
+      Toast.show({
+        type: 'error',
+        text1: getFriendlyErrorMessage(
+          err,
+          'We couldn’t reset your password. Please try again.',
+        ),
+      });
     } finally {
       setLoading(false);
     }
